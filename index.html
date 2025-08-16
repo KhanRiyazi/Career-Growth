@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Growth Profile</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .growth-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #4CAF50;
+        }
+
+        .skill-meter {
+            height: 10px;
+            border-radius: 5px;
+            background: #e9ecef;
+            margin-bottom: 15px;
+        }
+
+        .skill-progress {
+            height: 100%;
+            border-radius: 5px;
+            background: #4CAF50;
+        }
+
+        .growth-badge {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        #dataTable {
+            font-size: 14px;
+        }
+
+        .dashboard-card {
+            transition: transform 0.3s;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container py-4">
+        <div class="text-center mb-4">
+            <h2 class="text-success">Student Growth Profile</h2>
+            <p class="text-muted">Track your progress and discover your potential</p>
+        </div>
+
+        <form id="growthForm">
+            <!-- Basic Info -->
+            <div class="growth-card">
+                <h5><span class="badge growth-badge">1</span> About You</h5>
+                <div class="row mt-3">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Full Name*</label>
+                        <input type="text" class="form-control" id="fullName" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Grade/Class*</label>
+                        <input type="text" class="form-control" id="grade" required>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Phone</label>
+                        <input type="tel" class="form-control" id="phone">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Academic Strengths -->
+            <div class="growth-card">
+                <h5><span class="badge growth-badge">2</span> Academic Strengths</h5>
+                <div class="row mt-3">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Best Subject*</label>
+                        <input type="text" class="form-control" id="bestSubject" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">What you enjoy most about it*</label>
+                        <input type="text" class="form-control" id="enjoySubject" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Growth Areas -->
+            <div class="growth-card">
+                <h5><span class="badge growth-badge">3</span> Areas for Growth</h5>
+                <div class="row mt-3">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Subject to improve*</label>
+                        <input type="text" class="form-control" id="improveSubject" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">How you plan to improve*</label>
+                        <input type="text" class="form-control" id="improvePlan" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Skills Assessment -->
+            <div class="growth-card">
+                <h5><span class="badge growth-badge">4</span> Skills Snapshot</h5>
+                <div class="mt-3">
+                    <label class="form-label">Problem Solving <span id="problemSolvingValue">60</span>%</label>
+                    <div class="skill-meter">
+                        <div class="skill-progress" id="problemSolvingMeter" style="width: 60%"></div>
+                    </div>
+                    <input type="range" class="form-range" id="problemSolving" min="0" max="100" value="60">
+                </div>
+                <div class="mt-3">
+                    <label class="form-label">Communication <span id="communicationValue">75</span>%</label>
+                    <div class="skill-meter">
+                        <div class="skill-progress" id="communicationMeter" style="width: 75%"></div>
+                    </div>
+                    <input type="range" class="form-range" id="communication" min="0" max="100" value="75">
+                </div>
+                <div class="mt-3">
+                    <label class="form-label">Creativity <span id="creativityValue">50</span>%</label>
+                    <div class="skill-meter">
+                        <div class="skill-progress" id="creativityMeter" style="width: 50%"></div>
+                    </div>
+                    <input type="range" class="form-range" id="creativity" min="0" max="100" value="50">
+                </div>
+            </div>
+
+            <!-- Interests -->
+            <div class="growth-card">
+                <h5><span class="badge growth-badge">5</span> Your Interests</h5>
+                <div class="mt-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="scienceTech" name="interests"
+                            value="Science & Technology">
+                        <label class="form-check-label" for="scienceTech">Science & Technology</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="artsCreative" name="interests"
+                            value="Arts & Creative Fields">
+                        <label class="form-check-label" for="artsCreative">Arts & Creative Fields</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="socialImpact" name="interests"
+                            value="Social Impact">
+                        <label class="form-check-label" for="socialImpact">Social Impact</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="business" name="interests"
+                            value="Business & Entrepreneurship">
+                        <label class="form-check-label" for="business">Business & Entrepreneurship</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Future Goals -->
+            <div class="growth-card">
+                <h5><span class="badge growth-badge">6</span> Future Goals</h5>
+                <div class="mt-3">
+                    <label class="form-label">What career paths interest you?</label>
+                    <textarea class="form-control" id="careerInterests" rows="2"></textarea>
+                </div>
+                <div class="mt-3">
+                    <label class="form-label">What skills do you want to develop?</label>
+                    <textarea class="form-control" id="skillsToDevelop" rows="2"></textarea>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <button type="submit" class="btn btn-success btn-lg px-5 me-3">
+                    Generate Growth Plan
+                </button>
+                <button type="button" class="btn btn-outline-success btn-lg px-5" onclick="viewDashboard()">
+                    View Dashboard
+                </button>
+            </div>
+        </form>
+
+        <!-- Growth Plan Results -->
+        <div id="growthResults" class="growth-card mt-4" style="display: none;">
+            <h3 class="text-center text-success">Your Personalized Growth Plan</h3>
+
+            <div class="mt-4">
+                <h5>📚 Academic Recommendations</h5>
+                <ul>
+                    <li>Focus on improving <span id="resultImproveSubject"></span> with daily practice</li>
+                    <li>Explore advanced topics in <span id="resultBestSubject"></span></li>
+                </ul>
+            </div>
+
+            <div class="mt-4">
+                <h5>🛠 Skill Development</h5>
+                <ul>
+                    <li>Practice problem-solving (current: <span id="resultProblemSolving"></span>%) with weekly
+                        challenges</li>
+                    <li>Join debate club to enhance communication (current: <span id="resultCommunication"></span>%)
+                    </li>
+                    <li>Engage in creative projects to boost creativity (current: <span id="resultCreativity"></span>%)
+                    </li>
+                </ul>
+            </div>
+
+            <div class="mt-4">
+                <h5>🌟 Career Pathways</h5>
+                <div class="alert alert-success">
+                    Based on your interests in <span id="resultInterests"></span>, consider exploring:
+                    <strong id="resultCareerPaths"></strong>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <h5>📅 Next Steps</h5>
+                <ol>
+                    <li>Meet with counselor to discuss options</li>
+                    <li>Research suggested career requirements</li>
+                    <li>Start a skill-building project this month</li>
+                    <li>Track your progress monthly</li>
+                </ol>
+            </div>
+
+            <div class="text-center mt-4">
+                <button class="btn btn-outline-success me-2" onclick="saveProfile()">
+                    Save Profile
+                </button>
+                <button class="btn btn-success me-2" onclick="exportToCSV()">
+                    Export to CSV
+                </button>
+                <button class="btn btn-secondary" onclick="printPlan()">
+                    Print Plan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Modal -->
+    <div class="modal fade" id="dashboardModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">Student Growth Dashboard</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <div class="card dashboard-card h-100">
+                                <div class="card-body text-center">
+                                    <h3 id="totalStudents">0</h3>
+                                    <p class="text-muted">Total Students</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card dashboard-card h-100">
+                                <div class="card-body text-center">
+                                    <h3 id="avgProblemSolving">0</h3>
+                                    <p class="text-muted">Avg Problem Solving</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card dashboard-card h-100">
+                                <div class="card-body text-center">
+                                    <h3 id="topInterest">-</h3>
+                                    <p class="text-muted">Top Interest</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover" id="dataTable">
+                            <thead class="table-success">
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Grade</th>
+                                    <th>Best Subject</th>
+                                    <th>Improve Subject</th>
+                                    <th>Problem Solving</th>
+                                    <th>Communication</th>
+                                    <th>Creativity</th>
+                                    <th>Interests</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboardTableBody">
+                                <!-- Data will be inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-success" onclick="exportAllToCSV()">
+                        Export All Data to CSV
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Initialize localStorage if empty
+        if (!localStorage.getItem('studentProfiles')) {
+            localStorage.setItem('studentProfiles', JSON.stringify([]));
+        }
+
+        // Update skill meters when sliders change
+        document.querySelectorAll('.form-range').forEach(slider => {
+            slider.addEventListener('input', function () {
+                const value = this.value;
+                const meterId = this.id + 'Meter';
+                const valueId = this.id + 'Value';
+
+                document.getElementById(meterId).style.width = value + '%';
+                document.getElementById(valueId).textContent = value;
+            });
+        });
+
+        // Form submission
+        document.getElementById('growthForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            generateGrowthPlan();
+        });
+
+        function generateGrowthPlan() {
+            // Get form values
+            const fullName = document.getElementById('fullName').value;
+            const grade = document.getElementById('grade').value;
+            const bestSubject = document.getElementById('bestSubject').value;
+            const improveSubject = document.getElementById('improveSubject').value;
+            const problemSolving = document.getElementById('problemSolving').value;
+            const communication = document.getElementById('communication').value;
+            const creativity = document.getElementById('creativity').value;
+
+            // Get checked interests
+            const interestCheckboxes = document.querySelectorAll('input[name="interests"]:checked');
+            const interests = Array.from(interestCheckboxes).map(cb => cb.value);
+
+            // Update results display
+            document.getElementById('resultImproveSubject').textContent = improveSubject;
+            document.getElementById('resultBestSubject').textContent = bestSubject;
+            document.getElementById('resultProblemSolving').textContent = problemSolving;
+            document.getElementById('resultCommunication').textContent = communication;
+            document.getElementById('resultCreativity').textContent = creativity;
+            document.getElementById('resultInterests').textContent = interests.join(', ') || 'various fields';
+
+            // Generate sample career paths based on interests
+            let careerPaths = [];
+            if (interests.includes('Science & Technology')) {
+                careerPaths.push('Computer Science', 'Engineering', 'Data Science');
+            }
+            if (interests.includes('Arts & Creative Fields')) {
+                careerPaths.push('Graphic Design', 'Creative Writing', 'Film Production');
+            }
+            if (interests.includes('Social Impact')) {
+                careerPaths.push('Social Work', 'Non-profit Management', 'Public Policy');
+            }
+            if (interests.includes('Business & Entrepreneurship')) {
+                careerPaths.push('Business Management', 'Startup Founder', 'Marketing');
+            }
+            if (careerPaths.length === 0) {
+                careerPaths = ['Various fields based on your skill development'];
+            }
+
+            document.getElementById('resultCareerPaths').textContent = careerPaths.join(', ');
+
+            // Show results
+            document.getElementById('growthResults').style.display = 'block';
+            window.scrollTo({
+                top: document.getElementById('growthResults').offsetTop,
+                behavior: 'smooth'
+            });
+        }
+
+        function saveProfile() {
+            // Get form values
+            const profile = {
+                id: Date.now(),
+                fullName: document.getElementById('fullName').value,
+                grade: document.getElementById('grade').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                bestSubject: document.getElementById('bestSubject').value,
+                enjoySubject: document.getElementById('enjoySubject').value,
+                improveSubject: document.getElementById('improveSubject').value,
+                improvePlan: document.getElementById('improvePlan').value,
+                problemSolving: document.getElementById('problemSolving').value,
+                communication: document.getElementById('communication').value,
+                creativity: document.getElementById('creativity').value,
+                careerInterests: document.getElementById('careerInterests').value,
+                skillsToDevelop: document.getElementById('skillsToDevelop').value,
+                date: new Date().toLocaleDateString(),
+                timestamp: new Date().getTime()
+            };
+
+            // Get checked interests
+            const interestCheckboxes = document.querySelectorAll('input[name="interests"]:checked');
+            profile.interests = Array.from(interestCheckboxes).map(cb => cb.value);
+
+            // Get existing profiles
+            const profiles = JSON.parse(localStorage.getItem('studentProfiles'));
+
+            // Add new profile
+            profiles.push(profile);
+
+            // Save back to localStorage
+            localStorage.setItem('studentProfiles', JSON.stringify(profiles));
+
+            alert('Profile saved successfully!');
+            updateDashboard();
+        }
+
+        function exportToCSV() {
+            // Get form values
+            const profile = {
+                fullName: document.getElementById('fullName').value,
+                grade: document.getElementById('grade').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                bestSubject: document.getElementById('bestSubject').value,
+                enjoySubject: document.getElementById('enjoySubject').value,
+                improveSubject: document.getElementById('improveSubject').value,
+                improvePlan: document.getElementById('improvePlan').value,
+                problemSolving: document.getElementById('problemSolving').value,
+                communication: document.getElementById('communication').value,
+                creativity: document.getElementById('creativity').value,
+                careerInterests: document.getElementById('careerInterests').value,
+                skillsToDevelop: document.getElementById('skillsToDevelop').value,
+                date: new Date().toLocaleDateString()
+            };
+
+            // Get checked interests
+            const interestCheckboxes = document.querySelectorAll('input[name="interests"]:checked');
+            profile.interests = Array.from(interestCheckboxes).map(cb => cb.value).join('; ');
+
+            // Create CSV header and content
+            const csvHeader = [
+                'Full Name', 'Grade', 'Email', 'Phone', 'Best Subject', 'Enjoys About Subject',
+                'Subject to Improve', 'Improvement Plan', 'Problem Solving', 'Communication',
+                'Creativity', 'Interests', 'Career Interests', 'Skills to Develop', 'Date'
+            ].join(',');
+
+            const csvContent = [
+                `"${profile.fullName}"`, `"${profile.grade}"`, `"${profile.email}"`, `"${profile.phone}"`,
+                `"${profile.bestSubject}"`, `"${profile.enjoySubject}"`, `"${profile.improveSubject}"`,
+                `"${profile.improvePlan}"`, profile.problemSolving, profile.communication,
+                profile.creativity, `"${profile.interests}"`, `"${profile.careerInterests}"`,
+                `"${profile.skillsToDevelop}"`, `"${profile.date}"`
+            ].join(',');
+
+            const csvData = `${csvHeader}\n${csvContent}`;
+
+            // Create download link
+            const blob = new Blob([csvData], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+
+            const fileName = `student_profile_${profile.fullName.replace(/\s+/g, '_')}.csv`;
+
+            link.setAttribute('href', url);
+            link.setAttribute('download', fileName);
+            link.style.visibility = 'hidden';
+
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function exportAllToCSV() {
+            const profiles = JSON.parse(localStorage.getItem('studentProfiles'));
+
+            if (!profiles || profiles.length === 0) {
+                alert('No student profiles found!');
+                return;
+            }
+
+            // Create CSV header
+            const csvHeader = [
+                'Full Name', 'Grade', 'Email', 'Phone', 'Best Subject', 'Enjoys About Subject',
+                'Subject to Improve', 'Improvement Plan', 'Problem Solving', 'Communication',
+                'Creativity', 'Interests', 'Career Interests', 'Skills to Develop', 'Date'
+            ].join(',');
+
+            // Create CSV content
+            let csvContent = csvHeader + '\n';
+
+            profiles.forEach(profile => {
+                const interests = Array.isArray(profile.interests) ?
+                    profile.interests.join('; ') :
+                    (profile.interests || '');
+
+                csvContent += [
+                    `"${profile.fullName || ''}"`, `"${profile.grade || ''}"`, `"${profile.email || ''}"`,
+                    `"${profile.phone || ''}"`, `"${profile.bestSubject || ''}"`, `"${profile.enjoySubject || ''}"`,
+                    `"${profile.improveSubject || ''}"`, `"${profile.improvePlan || ''}"`,
+                    profile.problemSolving || '', profile.communication || '', profile.creativity || '',
+                    `"${interests}"`, `"${profile.careerInterests || ''}"`, `"${profile.skillsToDevelop || ''}"`,
+                    `"${profile.date || ''}"`
+                ].join(',') + '\n';
+            });
+
+            // Create download link
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+
+            link.setAttribute('href', url);
+            link.setAttribute('download', 'all_student_profiles.csv');
+            link.style.visibility = 'hidden';
+
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function printPlan() {
+            const printContent = document.getElementById('growthResults').innerHTML;
+            const originalContent = document.body.innerHTML;
+
+            document.body.innerHTML = printContent;
+            window.print();
+            document.body.innerHTML = originalContent;
+            window.location.reload();
+        }
+
+        function viewDashboard() {
+            updateDashboard();
+            const dashboardModal = new bootstrap.Modal(document.getElementById('dashboardModal'));
+            dashboardModal.show();
+        }
+
+        function updateDashboard() {
+            const profiles = JSON.parse(localStorage.getItem('studentProfiles'));
+            const tableBody = document.getElementById('dashboardTableBody');
+
+            // Clear existing table rows
+            tableBody.innerHTML = '';
+
+            if (!profiles || profiles.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="9" class="text-center">No student profiles found</td></tr>';
+                document.getElementById('totalStudents').textContent = '0';
+                document.getElementById('avgProblemSolving').textContent = '0';
+                document.getElementById('topInterest').textContent = '-';
+                return;
+            }
+
+            // Update stats
+            document.getElementById('totalStudents').textContent = profiles.length;
+
+            // Calculate average problem solving
+            const avgProblemSolving = profiles.reduce((sum, profile) => {
+                return sum + (parseInt(profile.problemSolving) || 0);
+            }, 0) / profiles.length;
+            document.getElementById('avgProblemSolving').textContent = avgProblemSolving.toFixed(1);
+
+            // Find top interest
+            const interestCount = {};
+            profiles.forEach(profile => {
+                const interests = Array.isArray(profile.interests) ?
+                    profile.interests :
+                    (profile.interests ? profile.interests.split('; ') : []);
+
+                interests.forEach(interest => {
+                    interestCount[interest] = (interestCount[interest] || 0) + 1;
+                });
+            });
+
+            let topInterest = '-';
+            let maxCount = 0;
+            for (const interest in interestCount) {
+                if (interestCount[interest] > maxCount) {
+                    maxCount = interestCount[interest];
+                    topInterest = interest;
+                }
+            }
+            document.getElementById('topInterest').textContent = topInterest;
+
+            // Populate table
+            profiles.forEach(profile => {
+                const interests = Array.isArray(profile.interests) ?
+                    profile.interests.join(', ') :
+                    (profile.interests || '');
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${profile.fullName || ''}</td>
+                    <td>${profile.grade || ''}</td>
+                    <td>${profile.bestSubject || ''}</td>
+                    <td>${profile.improveSubject || ''}</td>
+                    <td>${profile.problemSolving || ''}%</td>
+                    <td>${profile.communication || ''}%</td>
+                    <td>${profile.creativity || ''}%</td>
+                    <td>${interests}</td>
+                    <td>${profile.date || ''}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Initialize dashboard data on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            updateDashboard();
+        });
+    </script>
+</body>
+
+</html>

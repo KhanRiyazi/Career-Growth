@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Counselor Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --sidebar-width: 250px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            background: #2c3e50;
+            color: white;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            transition: all 0.3s;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            padding: 0;
+        }
+
+        .sidebar-nav li {
+            padding: 10px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-nav li a {
+            color: white;
+            text-decoration: none;
+            display: block;
+        }
+
+        .sidebar-nav li:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-nav li.active {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            border-radius: 10px 10px 0 0 !important;
+        }
+
+        .badge-interest {
+            font-size: 0.8rem;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+
+        .student-table th {
+            background: #f8f9fa;
+            position: sticky;
+            top: 0;
+        }
+
+        .toggle-sidebar {
+            display: none;
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 1100;
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                left: calc(-1 * var(--sidebar-width));
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .sidebar.active {
+                left: 0;
+            }
+
+            .main-content.active {
+                margin-left: var(--sidebar-width);
+            }
+
+            .toggle-sidebar {
+                display: block;
+            }
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+    <button class="btn btn-primary toggle-sidebar" id="toggleSidebar">
+        <i class="bi bi-list"></i>
+    </button>
+
+    <div class="sidebar" id="sidebar">
+        <div class="p-3 text-center">
+            <h3>Counselor Dashboard</h3>
+            <p class="text-muted">AI-Powered Counseling Center</p>
+        </div>
+        <ul class="sidebar-nav">
+            <li class="active">
+                <a href="#"><i class="bi bi-people-fill me-2"></i> Students</a>
+            </li>
+            <li>
+                <a href="#"><i class="bi bi-graph-up me-2"></i> Analytics</a>
+            </li>
+            <li>
+                <a href="#"><i class="bi bi-file-earmark-text me-2"></i> Reports</a>
+            </li>
+            <li>
+                <a href="#"><i class="bi bi-gear me-2"></i> Settings</a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        <div class="container-fluid py-4">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h2 class="mb-0">Student Profiles</h2>
+                    <p class="text-muted">Comprehensive view of all student assessments</p>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Data Management</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <button class="btn btn-success w-100" onclick="exportAllToCSV()">
+                                        <i class="bi bi-file-earmark-excel"></i> Export All to CSV
+                                    </button>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="input-group">
+                                        <input type="file" class="form-control" id="csvFileInput" accept=".csv">
+                                        <button class="btn btn-primary" type="button" onclick="importFromCSV()">
+                                            <i class="bi bi-upload"></i> Import
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Students Overview</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover student-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Contact</th>
+                                            <th>Strengths</th>
+                                            <th>Interests</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="studentTableBody">
+                                        <!-- Student data will be loaded here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Student Interests</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="interestsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Skills Distribution</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="skillsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Career Stream Preferences</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container" style="height: 400px;">
+                                <canvas id="streamsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Detail Modal -->
+    <div class="modal fade" id="studentModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="modalTitle">Student Profile</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="modalBody">
+                    <!-- Student details will be loaded here -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" onclick="generateStudentPDF()">Export PDF</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Toggle sidebar on mobile
+        document.getElementById('toggleSidebar').addEventListener('click', function () {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('mainContent').classList.toggle('active');
+        });
+
+        // Load students from localStorage
+        function loadStudents() {
+            const students = JSON.parse(localStorage.getItem('students')) || [];
+            const tableBody = document.getElementById('studentTableBody');
+            tableBody.innerHTML = '';
+
+            if (students.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center py-4">
+                            <i class="bi bi-people display-4 text-muted"></i>
+                            <p class="mt-3">No student profiles found</p>
+                            <p>Add student profiles through the assessment form</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            students.forEach(student => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${student.firstName} ${student.lastName}</td>
+                    <td>${student.contact}</td>
+                    <td>
+                        ${student.numericalAbility >= 8 ? '<span class="badge bg-success me-1">Numerical</span>' : ''}
+                        ${student.verbalAbility >= 8 ? '<span class="badge bg-success me-1">Verbal</span>' : ''}
+                        ${student.spatialAbility >= 8 ? '<span class="badge bg-success me-1">Spatial</span>' : ''}
+                        ${student.creativityScore >= 8 ? '<span class="badge bg-success me-1">Creative</span>' : ''}
+                    </td>
+                    <td>
+                        ${student.interests.map(int => `<span class="badge bg-info me-1">${int}</span>`).join('')}
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="viewStudent(${student.id})">
+                            <i class="bi bi-eye"></i> View
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteStudent(${student.id})">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            // Update charts
+            updateCharts(students);
+        }
+
+        // View student details
+        function viewStudent(studentId) {
+            const students = JSON.parse(localStorage.getItem('students'));
+            const student = students.find(s => s.id === studentId);
+
+            if (!student) {
+                alert('Student not found');
+                return;
+            }
+
+            document.getElementById('modalTitle').textContent = `${student.firstName} ${student.lastName}'s Profile`;
+
+            const modalBody = document.getElementById('modalBody');
+            modalBody.innerHTML = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Basic Information</h5>
+                        <p><strong>Name:</strong> ${student.firstName} ${student.lastName}</p>
+                        <p><strong>Contact:</strong> ${student.contact}</p>
+                        <p><strong>Guardian Contact:</strong> ${student.guardianContact}</p>
+                        <p><strong>Last Exam:</strong> ${student.lastExam}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Academic Profile</h5>
+                        <p><strong>Strong Subject:</strong> ${student.strongSubject}</p>
+                        <p><strong>Weak Subject:</strong> ${student.weakSubject}</p>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <h5>Skills Assessment</h5>
+                        <p><strong>Numerical Ability:</strong> ${student.numericalAbility}/10</p>
+                        <p><strong>Verbal Ability:</strong> ${student.verbalAbility}/10</p>
+                        <p><strong>Spatial Ability:</strong> ${student.spatialAbility}/10</p>
+                        <p><strong>Creativity Score:</strong> ${student.creativityScore}/10</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Preferences</h5>
+                        <p><strong>Work Style:</strong> ${student.workStyle}</p>
+                        <p><strong>Personality:</strong> ${student.personalityType || 'Not specified'}</p>
+                        <p><strong>Health Status:</strong> ${student.healthStatus}</p>
+                        <p><strong>Work Environment:</strong> ${student.workEnvironment}</p>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <h5>Interests</h5>
+                        <div>
+                            ${student.interests.map(int => `<span class="badge bg-info me-1 mb-1">${int}</span>`).join('')}
+                        </div>
+                        
+                        <h5 class="mt-3">Key Skills</h5>
+                        <div>
+                            ${student.skills.map(skill => `<span class="badge bg-success me-1 mb-1">${skill}</span>`).join('')}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Exam Interests</h5>
+                        <div>
+                            ${student.examInterest.map(exam => `<span class="badge bg-secondary me-1 mb-1">${exam}</span>`).join('')}
+                        </div>
+                        
+                        <h5 class="mt-3">Career Streams</h5>
+                        <div>
+                            ${student.streams.map(stream => `<span class="badge bg-primary me-1 mb-1">${stream}</span>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Show modal
+            const modal = new bootstrap.Modal(document.getElementById('studentModal'));
+            modal.show();
+        }
+
+        // Delete student
+        function deleteStudent(studentId) {
+            if (!confirm('Are you sure you want to delete this student profile?')) {
+                return;
+            }
+
+            const students = JSON.parse(localStorage.getItem('students'));
+            const updatedStudents = students.filter(s => s.id !== studentId);
+
+            localStorage.setItem('students', JSON.stringify(updatedStudents));
+            loadStudents();
+        }
+
+        // Generate PDF for a specific student
+        function generateStudentPDF() {
+            alert('PDF generation would be implemented here');
+            // Similar to the PDF generation in the form, but for the specific student
+        }
+
+        // Export all students to CSV
+        function exportAllToCSV() {
+            const students = JSON.parse(localStorage.getItem('students')) || [];
+
+            if (students.length === 0) {
+                alert('No student data to export');
+                return;
+            }
+
+            // Create CSV header
+            const csvHeader = [
+                'First Name', 'Last Name', 'Contact', 'Guardian Contact', 'Last Exam',
+                'Strong Subject', 'Weak Subject', 'Numerical Ability', 'Verbal Ability',
+                'Spatial Ability', 'Creativity Score', 'Interests', 'Health Status',
+                'Work Environment', 'Work Style', 'Personality Type', 'Skills',
+                'Exam Interests', 'Career Streams'
+            ].join(',');
+
+            // Create CSV content
+            const csvContent = students.map(student => {
+                return [
+                    `"${student.firstName}"`, `"${student.lastName}"`, `"${student.contact}"`, `"${student.guardianContact}"`, `"${student.lastExam}"`,
+                    `"${student.strongSubject}"`, `"${student.weakSubject}"`, student.numericalAbility, student.verbalAbility,
+                    student.spatialAbility, student.creativityScore, `"${student.interests.join(';')}"`, `"${student.healthStatus}"`,
+                    `"${student.workEnvironment}"`, `"${student.workStyle}"`, `"${student.personalityType || ''}"`, `"${student.skills.join(';')}"`,
+                    `"${student.examInterest.join(';')}"`, `"${student.streams.join(';')}"`
+                ].join(',');
+            }).join('\n');
+
+            const csvData = `${csvHeader}\n${csvContent}`;
+
+            // Create download link
+            const blob = new Blob([csvData], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+
+            link.setAttribute('href', url);
+            link.setAttribute('download', `student_profiles_${new Date().toISOString().slice(0, 10)}.csv`);
+            link.style.visibility = 'hidden';
+
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Import from CSV
+        function importFromCSV() {
+            const fileInput = document.getElementById('csvFileInput');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                alert('Please select a CSV file first');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const contents = e.target.result;
+                const lines = contents.split('\n');
+                const headers = lines[0].split(',').map(h => h.replace(/"/g, '').trim());
+
+                const newStudents = [];
+
+                for (let i = 1; i < lines.length; i++) {
+                    if (!lines[i].trim()) continue;
+
+                    const values = lines[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/)
+                        .map(v => v.replace(/^"|"$/g, '').trim());
+
+                    const student = {
+                        id: Date.now() + i,
+                        firstName: values[0],
+                        lastName: values[1],
+                        contact: values[2],
+                        guardianContact: values[3],
+                        lastExam: values[4],
+                        strongSubject: values[5],
+                        weakSubject: values[6],
+                        numericalAbility: parseFloat(values[7]) || 5,
+                        verbalAbility: parseFloat(values[8]) || 5,
+                        spatialAbility: parseFloat(values[9]) || 5,
+                        creativityScore: parseFloat(values[10]) || 5,
+                        interests: values[11] ? values[11].split(';') : [],
+                        healthStatus: values[12],
+                        workEnvironment: values[13],
+                        workStyle: values[14],
+                        personalityType: values[15],
+                        skills: values[16] ? values[16].split(';') : [],
+                        examInterest: values[17] ? values[17].split(';') : [],
+                        streams: values[18] ? values[18].split(';') : [],
+                        timestamp: new Date().toISOString()
+                    };
+
+                    newStudents.push(student);
+                }
+
+                if (newStudents.length === 0) {
+                    alert('No valid student data found in the CSV file');
+                    return;
+                }
+
+                // Get existing students
+                const existingStudents = JSON.parse(localStorage.getItem('students')) || [];
+
+                // Merge with new students
+                const updatedStudents = [...existingStudents, ...newStudents];
+
+                // Save back to localStorage
+                localStorage.setItem('students', JSON.stringify(updatedStudents));
+
+                // Reload the student list
+                loadStudents();
+
+                alert(`Successfully imported ${newStudents.length} student profiles`);
+
+                // Reset file input
+                fileInput.value = '';
+            };
+
+            reader.readAsText(file);
+        }
+
+        // Update charts with student data
+        function updateCharts(students) {
+            if (students.length === 0) return;
+
+            // Process data for charts
+            const interestsCount = {};
+            const skillsCount = {
+                highNumerical: 0,
+                highVerbal: 0,
+                highSpatial: 0,
+                highCreative: 0
+            };
+            const streamsCount = {};
+
+            students.forEach(student => {
+                // Count interests
+                student.interests.forEach(int => {
+                    interestsCount[int] = (interestsCount[int] || 0) + 1;
+                });
+
+                // Count high skills
+                if (student.numericalAbility >= 8) skillsCount.highNumerical++;
+                if (student.verbalAbility >= 8) skillsCount.highVerbal++;
+                if (student.spatialAbility >= 8) skillsCount.highSpatial++;
+                if (student.creativityScore >= 8) skillsCount.highCreative++;
+
+                // Count streams
+                student.streams.forEach(stream => {
+                    streamsCount[stream] = (streamsCount[stream] || 0) + 1;
+                });
+            });
+
+            // Destroy existing charts if they exist
+            if (window.interestsChart) window.interestsChart.destroy();
+            if (window.skillsChart) window.skillsChart.destroy();
+            if (window.streamsChart) window.streamsChart.destroy();
+
+            // Interests Chart
+            const interestsCtx = document.getElementById('interestsChart').getContext('2d');
+            window.interestsChart = new Chart(interestsCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(interestsCount),
+                    datasets: [{
+                        data: Object.values(interestsCount),
+                        backgroundColor: [
+                            '#3498db', '#2ecc71', '#e74c3c', '#f1c40f',
+                            '#9b59b6', '#1abc9c', '#e67e22', '#34495e'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Skills Chart
+            const skillsCtx = document.getElementById('skillsChart').getContext('2d');
+            window.skillsChart = new Chart(skillsCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Numerical', 'Verbal', 'Spatial', 'Creative'],
+                    datasets: [{
+                        label: 'Students with High Ability (8+/10)',
+                        data: [
+                            skillsCount.highNumerical,
+                            skillsCount.highVerbal,
+                            skillsCount.highSpatial,
+                            skillsCount.highCreative
+                        ],
+                        backgroundColor: '#3498db',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Streams Chart
+            const streamsCtx = document.getElementById('streamsChart').getContext('2d');
+            window.streamsChart = new Chart(streamsCtx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(streamsCount),
+                    datasets: [{
+                        label: 'Number of Students',
+                        data: Object.values(streamsCount),
+                        backgroundColor: '#2ecc71',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Load data when page loads
+        window.onload = loadStudents;
+    </script>
+</body>
+
+</html>
